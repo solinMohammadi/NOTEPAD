@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>انجام بده!</title>
+    <style>
+        body {
+            font-family: "Vazir", sans-serif;
+            background-color: #f7f9fb;
+            margin: 0;
+            padding: 0;
+            direction: rtl;
+        }
+        header {
+            background-color: #00796b;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        main {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input[type="text"], textarea {
+            margin-bottom: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-family: inherit;
+        }
+        button {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            padding: 0.7rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        button:hover {
+            background-color: #005f56;
+        }
+        .note {
+            background-color: #f1f1f1;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            position: relative;
+        }
+        .note-buttons {
+            margin-top: 0.5rem;
+        }
+        .note-buttons button {
+            background-color: #ff7043;
+            margin-left: 0.5rem;
+        }
+        .note-buttons button.edit {
+            background-color: #0288d1;
+        }
+        .note-buttons button:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+<header>📝 انجام بده!</header>
+
+<main>
+    <h2>افزودن یادداشت جدید</h2>
+    <form id="noteForm">
+        <input type="text" id="noteTitle" placeholder="عنوان یادداشت" required>
+        <textarea id="noteContent" placeholder="متن یادداشت..." required></textarea>
+        <button type="submit">ثبت یادداشت</button>
+    </form>
+
+    <h2>یادداشت‌ها</h2>
+    <div id="noteList"></div>
+</main>
+
+<script>
+    // --- ذخیره و بازیابی یادداشت‌ها با localStorage ---
+    const form = document.getElementById('noteForm');
+    const noteList = document.getElementById('noteList');
+
+    // خواندن یادداشت‌ها از localStorage
+    let notes = JSON.parse(localStorage.getItem('notes')) || [];
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('noteTitle').value.trim();
+        const content = document.getElementById('noteContent').value.trim();
+        if (!title || !content) {
+            alert('عنوان و متن یادداشت را وارد کنید.');
+            return;
+        }
+
+        const newNote = { id: Date.now(), title, content };
+        notes.push(newNote);
+        localStorage.setItem('notes', JSON.stringify(notes));
+        form.reset();
+        renderNotes();
+    });
+
+    function renderNotes() {
+        noteList.innerHTML = '';
+        notes.forEach(note => {
+            const div = document.createElement('div');
+            div.className = 'note';
+            div.innerHTML = `
+                    <h3>${note.title}</h3>
+                    <p>${note.content}</p>
+                    <div class="note-buttons">
+                        <button class="edit" onclick="editNote(${note.id})">ویرایش</button>
+                        <button onclick="deleteNote(${note.id})">حذف</button>
+                    </div>
+                `;
+            noteList.appendChild(div);
+        });
+    }
+
+    function deleteNote(id) {
+        notes = notes.filter(note => note.id !== id);
+        localStorage.setItem('notes', JSON.stringify(notes));
+        renderNotes();
+    }
+
+    function editNote(id) {
+        const note = notes.find(n => n.id === id);
+        if (!note) return;
+        const newTitle = prompt('ویرایش عنوان:', note.title);
+        const newContent = prompt('ویرایش متن:', note.content);
+        if (newTitle && newContent) {
+            note.title = newTitle;
+            note.content = newContent;
+            localStorage.setItem('notes', JSON.stringify(notes));
+            renderNotes();
+        }
+    }
+
+    // نمایش یادداشت‌ها هنگام بارگذاری
+    renderNotes();
+</script>
+</body>
+</html>
